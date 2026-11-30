@@ -36,7 +36,7 @@ val hazelcastVersion: String by project
 
 val jakartaServletVersion = "6.1.0"
 val junitVersion = "6.1.3"
-val mockitoVersion = "5.24.0"
+val mockitoVersion = "5.25.0"
 val assertjVersion = "3.27.7"
 val testcontainersVersion = "2.0.5"
 
