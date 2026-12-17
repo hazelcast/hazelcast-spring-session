@@ -1,10 +1,16 @@
 @file:Suppress("SpellCheckingInspection")
 
+import org.cyclonedx.gradle.CyclonedxDirectTask
+import org.gradle.api.publish.maven.MavenPublication
+
 plugins {
     `java-library`
     checkstyle
     id("com.vanniktech.maven.publish") version "0.37.0"
     id("net.researchgate.release") version "3.2.0"
+    id("org.cyclonedx.bom") version "3.6.1"
+    id("maven-publish")
+    id("java")
     jacoco
 }
 
@@ -114,6 +120,18 @@ val integrationTest = tasks.register<Test>("integrationTest") {
         events("passed", "skipped", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
+}
+
+val cyclonedxDirectBom = tasks.named<CyclonedxDirectTask>("cyclonedxDirectBom") {
+    xmlOutput.unsetConvention()
+    includeConfigs = listOf("compileClasspath", "runtimeClasspath")
+    jsonOutput.set(
+        layout.buildDirectory.file("reports/cyclonedx-direct/${project.name}-${project.version}-cyclonedx.json")
+    )
+}
+
+tasks.named("build") {
+    dependsOn(cyclonedxDirectBom)
 }
 
 tasks.check {
@@ -249,6 +267,16 @@ mavenPublishing {
             connection = "scm:git:git://github.com/hazelcast/hazelcast-spring-session.git"
             developerConnection = "scm:git:ssh://github.com:hazelcast/hazelcast-spring-session.git"
             url = "https://github.com/hazelcast/hazelcast-spring-session"
+        }
+    }
+}
+
+publishing {
+    publications.withType<MavenPublication>().configureEach {
+        artifact(cyclonedxDirectBom.flatMap { it.jsonOutput }) {
+            classifier = "cyclonedx"
+            extension = "json"
+            builtBy(cyclonedxDirectBom)
         }
     }
 }
