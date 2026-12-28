@@ -7,7 +7,7 @@ plugins {
     `java-library`
     checkstyle
     id("com.vanniktech.maven.publish") version "0.37.0"
-    id("net.researchgate.release") version "3.2.0"
+    id("net.researchgate.release") version "4.0.0"
     id("org.cyclonedx.bom") version "3.6.1"
     id("maven-publish")
     id("java")
